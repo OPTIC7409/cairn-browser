@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.icns binary
+ui/generated/** linguist-generated=true -whitespace
+ui/src/components/ui/upstream/** linguist-vendored=true -whitespace
+docs/*.svg linguist-documentation=true

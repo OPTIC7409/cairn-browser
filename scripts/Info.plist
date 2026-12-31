@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>local.cairn.browser</string>
+    <key>CFBundleName</key><string>Cairn</string>
+    <key>CFBundleDisplayName</key><string>Cairn</string>
+    <key>CFBundleExecutable</key><string>Cairn</string>
+    <key>CFBundleIconFile</key><string>Cairn.icns</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.3.0</string>
+    <key>CFBundleVersion</key><string>3</string>
+    <key>LSMinimumSystemVersion</key><string>15.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSQuitAlwaysKeepsWindows</key><false/>
+    <key>LSFileQuarantineEnabled</key><true/>
+</dict>
+</plist>

@@ -1,0 +1,8 @@
+[
+  {"trigger": {"url-filter": "^http:"}, "action": {"type": "block"}},
+  {"trigger": {"url-filter": "^ws:"}, "action": {"type": "block"}},
+  {"trigger": {"url-filter": "^ftp:"}, "action": {"type": "block"}},
+  {"trigger": {"url-filter": "^https:", "load-type": ["third-party"]}, "action": {"type": "block-cookies"}},
+  {"trigger": {"url-filter": "^wss:", "load-type": ["third-party"]}, "action": {"type": "block-cookies"}},
+  {"trigger": {"url-filter": ".*", "resource-type": ["ping"]}, "action": {"type": "block"}}
+]

@@ -1,0 +1,62 @@
+/* Private to the browser shell. Page styles live in separate WKWebViews. */
+:root {
+  color-scheme: dark;
+  --background: #17191c;
+  --foreground: #edf0f2;
+  --card: #1a1d20;
+  --card-foreground: #e9ebed;
+  --popover: #202327;
+  --popover-foreground: #f2f3f4;
+  --primary: #a1d4c6;
+  --primary-foreground: #102620;
+  --secondary: #303439;
+  --secondary-foreground: #e8ebee;
+  --muted: #24272b;
+  --muted-foreground: #a2a8af;
+  --accent: #34383e;
+  --accent-foreground: #fbfcfc;
+  --destructive: #ffa69c;
+  --caution: #edc589;
+  --border: #34373b;
+  --edge: #414549;
+  --input: #141618;
+  --ring: #93c9bb;
+  --sidebar: #191b1e;
+  --sidebar-accent: #292d31;
+  --radius: 5px;
+  --field-radius: 7px;
+  --dialog-radius: 11px;
+  --unit: 4px;
+  --strip: 38px;
+  --nav: 42px;
+  --chrome: calc(var(--strip) + var(--nav));
+  --bar: 44px;
+  --pane: 32px;
+  --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-caution: var(--caution);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+}

@@ -1,0 +1,26 @@
+name: Feature idea
+description: Suggest a change to the browsing experience.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a fictional example. Keep account information, browsing history and private files out of public issues.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task and where the current controls get in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: How should Cairn handle it?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Session and privacy impact
+      description: What data would this use, where would it go, and when should Cairn discard it?

@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a reproducible problem with the app or build.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Use a blank session and the local fixture described in `tests/README.md` where possible. Leave out account names, private links, tokens, full paths, screenshots of real sessions and raw logs. Do not post exploit details here.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Tabs and workspace
+        - Navigation and permissions
+        - Session isolation
+        - Downloads and uploads
+        - Interface and accessibility
+        - Build and packaging
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Cairn version and macOS version
+      placeholder: 0.3.0 on macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps from a fresh session
+      description: Use synthetic examples and describe the settings that matter.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

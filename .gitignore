@@ -1,0 +1,24 @@
+# Local builds, test artifacts and dependencies
+/target/
+/dist/
+/ui/node_modules/
+/work/
+/coverage/
+*.dSYM/
+*.log
+
+# Local tools and credentials
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+*.xcuserstate
+*.swp
+*~

@@ -1,0 +1,9 @@
+@import "tailwindcss" source(none);
+@import "../components/ui/upstream/variants.css";
+@import "./tokens.css";
+@import "./base.css";
+@import "./browser.css";
+@import "./workspace.css";
+@import "./panels.css";
+@source "../components";
+@source "../app";

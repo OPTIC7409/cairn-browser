@@ -1,0 +1,36 @@
+# Cairn smoke checks
+
+Use a dedicated preview build for destructive session tests. Both preview variants use a separate bundle identifier from the main app. Quit the preview before rebuilding it. Do not test with accounts, personal files or API keys.
+
+```sh
+./scripts/build-app.sh --test-pages
+open "dist/Cairn Preview.app"
+```
+
+The test build simulates `https://cairn-fixture.invalid/` with [a local page](fixtures/local.html) that has no form and cannot make resource requests. Type the complete URL including the trailing slash. The simulated route is absent from production. The window's accessibility title reports its frame in macOS points.
+
+## Window and workspace
+
+1. Drag the empty space between the new-tab button and the layout controls. The frame origin should change. Double-click the same area to zoom and again to restore. Drag a tab across another tab. The tabs should exchange order with the window stationary.
+2. Drag one of two tabs into the page area. Drop on either half to split. Drag the divider to a recognizable ratio and check its accessibility value. Use the arrow keys and double-click to test adjustment and reset.
+3. Press ⇧⌘L, drag the tabs and session panel left, and dock site controls and files on the right. Adjust a dock width. Drag the window again with the vertical tabs visible. The window should move without changing panel order.
+4. Save a new layout file. Verify it contains only `version`, `left`, `right`, `left_width`, `right_width`, `split_percent` and `split`. Press ⇧⌘K, then ⇧⌘L and load that file. The dock arrangement and split return with two blank tabs.
+5. For a narrow window, check that opening the inspector always leaves the address bar and inspector unobstructed. Closing the inspector restores temporarily hidden docks.
+
+## Browsing and session state
+
+1. Type `intranet` without pressing Return. Confirm the DuckDuckGo preview. Replace it with the fixture URL and verify the HTTPS origin before Return.
+2. The page says **Scripts blocked**. In site controls, enable **Website scripts**. After the reload, click **Write test marker**. A new everyday tab at the same URL reads the marker. A new isolated tab initially says **No marker**, even though the site has permission to run scripts.
+3. Use **Review a different origin**. The prompt should show the exact destination `https://example.org/path?id=1#info` with one tracking parameter removed. Choose **Stay here**. The existing page remains. **Move within this page** changes only the fragment.
+4. Choose **Revoke**. Every matching tab returns to script blocking. Enable scripts again and confirm storage in the original everyday tab was preserved across a permission change.
+5. Run **… → Check tab isolation** twice and expect five passing checks each time. Verify Reset clears origin grants, starts a new store and discards unsaved layout changes. Quit and relaunch the preview. A new session also starts without the test marker or grants.
+
+## Files
+
+1. Generate an innocuous sample in the working tree, such as `printf 'Cairn test' > target/cairn-picker-sample.txt` in a fresh build directory. Check the contents and size of the sample.
+2. In the local test page only, allow scripts and pick the sample. While the review is pending the page must report **No file received**. Test Cancel first. Choose it again and inspect the reported hash and length. In the absence of antivirus or a session key the report must state which checks were incomplete.
+3. Release the sample only to this offline test page. Confirm it displays the same name and byte count. Repeat but navigate away or close the originating tab before release. The upload should be cancelled.
+4. For a network smoke check, open a known harmless public PDF. Verify a review appears before rendering. Save under a new name, then compare the reported fingerprint with `shasum -a 256` and examine the quarantine attribute with `xattr -p com.apple.quarantine`. Discard a second download.
+5. Check **Set key** opens a secure native prompt and cancel it. Unit tests use synthetic VirusTotal responses. No live API key is needed for these checks.
+
+Run `./scripts/verify.sh` after building the main app to check the package, lint the Rust and exercise the Rust and UI tests. The automated suite does not drive these Mac window gestures.

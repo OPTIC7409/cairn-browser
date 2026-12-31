@@ -1,0 +1,4 @@
+generated/
+node_modules/
+src/components/ui/upstream/
+package-lock.json

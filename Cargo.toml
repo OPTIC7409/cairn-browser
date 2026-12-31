@@ -1,0 +1,45 @@
+[package]
+name = "cairn"
+version = "0.3.0"
+edition = "2021"
+rust-version = "1.88"
+description = "A temporary-session macOS browser with isolated tabs and per-site controls"
+publish = false
+
+[features]
+# Compiled only into the optional local QA preview. No fixture routes in Cairn.app.
+ui-fixtures = []
+
+[dependencies]
+url = "2.5"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.11"
+zeroize = "1.9"
+tempfile = "3"
+libc = "0.2"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "native-tls"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = [
+    "std", "NSGeometry", "NSObject", "NSString", "NSURL", "NSURLRequest",
+    "NSURLResponse", "NSNotification", "NSValue", "NSRunLoop", "NSDate", "NSTimer", "block2",
+] }
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+    "std", "objc2-core-foundation", "NSRunningApplication", "NSApplication", "NSWindowRestoration", "NSWindow", "NSView", "NSResponder", "NSColor",
+    "NSMenu", "NSMenuItem", "NSEvent", "NSAppearance", "NSGraphics", "NSImage", "NSSavePanel","NSOpenPanel","NSPanel","NSAlert","NSSecureTextField","NSTextField","NSControl","NSCell","NSButton","NSButtonCell", "block2",
+    "NSDragging", "NSPasteboard", "NSScreen",
+] }
+objc2-web-kit = { version = "0.3", default-features = false, features = [
+    "std", "objc2-core-foundation", "block2", "objc2-app-kit", "WKContentRuleList", "WKContentRuleListStore",
+    "WKDownload", "WKDownloadDelegate", "WKFindConfiguration", "WKFindResult", "WKSecurityOrigin", "WKFrameInfo", "WKNavigation", "WKNavigationAction", "WKNavigationDelegate",
+    "WKNavigationResponse", "WKPreferences", "WKScriptMessage", "WKScriptMessageHandler",
+    "WKUIDelegate", "WKOpenPanelParameters", "WKUserContentController", "WKWebView",
+    "WKWebViewConfiguration", "WKWebpagePreferences", "WKWebsiteDataStore",
+] }
+
+[profile.release]
+strip = true
+lto = "thin"

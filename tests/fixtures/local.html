@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Local fixture · Scripts off</title>
+<style>
+body {background:#10171b;color:#eef4f4;max-width:35rem;margin:5rem auto;font:17px/1.7 system-ui}
+input,button {font:inherit} a {color:#8dd7cf} output {display:block}
+</style>
+<h1>Local browser checks</h1>
+<p>This disposable test page has no form or network resources. Use only a harmless sample file.</p>
+<p id="status">Scripts blocked</p>
+<button id="write" type="button">Write test marker</button>
+<input type="text" aria-label="Paste sample text" autocomplete="off" placeholder="Paste sample text">
+<p id="blob">Local data read pending</p>
+<p><input type="file" aria-label="Sample file" id="picker"></p>
+<output id="result">No file received</output>
+<p><a href="https://example.org/path?utm_medium=qa&amp;id=1#info">Review a different origin</a></p>
+<p><a href="#part">Move within this page</a></p>
+<div id="part">Fragment target</div>
+<script>
+    const text = id => document.getElementById(id);
+    function report() {
+        const shared=localStorage.getItem('demo')==='yes' && document.cookie.includes('demo=yes');
+        document.title = 'Local fixture · '+(shared?'Marker present':'No marker');
+        text('status').textContent = 'Scripts enabled · '+(shared?'Marker present':'No marker');
+    }
+    text('write').onclick=()=>{
+        localStorage.setItem('demo','yes');
+        document.cookie='demo=yes; Path=/; Secure; SameSite=Strict';
+        report();
+    };
+    text('picker').onchange=async e=>{
+        const file=e.target.files[0];
+        if (file) {
+            text('result').textContent='Reading '+file.name+' · '+file.size+' bytes';
+            try {
+                const bytes=await file.arrayBuffer();
+                text('result').textContent='Received '+file.name+' · '+bytes.byteLength+' bytes';
+            } catch (cause) {
+                text('result').textContent='Read failed · '+cause.name+' · '+cause.message;
+            }
+        }
+    };
+    new Blob(['sample']).arrayBuffer().then(b=>text('blob').textContent='Local data read · '+b.byteLength+' bytes',
+        err=>text('blob').textContent='Local data error · '+err.name);
+    report();
+</script>
