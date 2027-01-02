@@ -16,7 +16,7 @@ export function Start({ s }: { s: BrowserState }) {
         </h1>
         <LocationField key={s.id} s={s} home />
         {s.rules === "failed" && (
-          <Note kind="warning">WebKit could not load the privacy rules. Browsing is unavailable.</Note>
+          <Note kind="warning">Cairn could not load the privacy rules. Browsing is unavailable.</Note>
         )}
       </section>
     </>

@@ -22,7 +22,7 @@ const [js, styles] = await Promise.all([
     minify: true,
     legalComments: "none",
     charset: "utf8",
-    target: ["safari18"],
+    target: ["safari18", "firefox140"],
     define: { "process.env.NODE_ENV": '"production"' },
   }),
   postcss([tailwindcss({ base: cwd, optimize: { minify: true } })]).process(await readFile(file, "utf8"), {

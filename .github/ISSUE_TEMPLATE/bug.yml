@@ -23,8 +23,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Cairn version and macOS version
-      placeholder: 0.3.0 on macOS 15
+      label: Cairn version, operating system and Firefox version or WebKit build
+      placeholder: 0.4.0, Linux, Firefox ESR
     validations:
       required: true
   - type: textarea

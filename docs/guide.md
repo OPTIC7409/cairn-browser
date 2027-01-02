@@ -1,60 +1,60 @@
 # Using Cairn
 
-After [building the app](../README.md#build-on-macos), open `dist/Cairn.app`. Drag the empty part of the tab strip beside **+** to move the window. Double-click it to zoom or restore. Drag a tab itself to reorder it.
+[Build and run Cairn](build-firefox.md) on your operating system. Drag the native title bar to move the window. Drag a tab to reorder it. On Linux and Windows, use Ctrl where a Mac shortcut shows ⌘.
 
 ## A first session
 
-- **Open an address or search.** Both fields show the intended destination locally as you type. A plain word such as `intranet` previews a DuckDuckGo search. Return sends a search to DuckDuckGo's HTML endpoint. Enter `https://intranet` to visit a single-label host directly. Start with `? ` to explicitly search for text that looks like a URL. Cairn has no network suggestions.
-- **Sign in across everyday tabs.** Ordinary tabs share a [nonpersistent WebKit store](https://developer.apple.com/documentation/webkit/wkwebsitedatastore/nonpersistent%28%29) until reset or quit. Closing one ordinary tab leaves shared cookies available to the rest of the session. **Open isolated tab** starts a separate temporary store. Two such tabs do not share their website storage with one another.
-- **Let a site run scripts.** Use the shield beside the address bar. [Website JavaScript](https://developer.apple.com/documentation/webkit/wkwebpagepreferences/allowscontentjavascript) and third-party resources start blocked. Turn on only what the page needs. Site controls explain the defaults, list recent blocking decisions the app can observe, and let you revoke a grant. They cannot count every request WebKit discarded.
-- **Understand the scope.** Each exception covers the exact HTTPS origin, including a non-default port, across ordinary and isolated tabs until reset or quit. Changing it reloads all matching pages using GET. It can lose form edits and page history. The website stores survive this reload. If you enable third-party resources, Cairn retains the third-party cookie rules.
-- **Review a link.** When WebKit reports an ordinary cross-origin link click, Cairn pauses and shows the cleaned destination and the source origin. Stay put, follow the link or open a separate tab. Links from an isolated tab stay isolated. Forms, redirects, script-driven navigation, history and background requests do not all produce this prompt. Check the address again after redirects.
-- **Finish.** Quit with **⌘Q** or use **… → Reset session**. **⇧⌘K resets immediately** without asking. Reset closes pages, clears permissions, pending file reviews, the VirusTotal key and layout changes, then opens one blank everyday tab. There is no undo, automatic session restore or saved preference profile.
+- **Open an address or search.** The address and start-page fields preview the destination locally. A plain word such as `intranet` previews a DuckDuckGo search. Enter sends the search to DuckDuckGo’s HTML endpoint. Type `https://intranet` to visit that host directly, or start with `? ` to search for text that resembles an address. Cairn makes no network requests for suggestions.
+- **Share a sign-in.** Normal tabs share one private Firefox storage context for the session. Closing one tab leaves its cookies available to the others. Choose **Open isolated tab** to start with a separate context. Each isolated tab has its own cookies and local storage. This does not change your network address or make accounts unlinkable.
+- **Let a site run scripts.** Select the shield beside the address. Website scripts and third-party resources start blocked. Enable only what you need. The panel lists recent decisions the browser observed. Firefox can block other requests before the panel sees them.
+- **Check the scope.** Each exception covers one HTTPS origin, including a non-default port, across ordinary and isolated tabs until revoked, reset or quit. Changes reload matching views with a GET request. This can lose form edits and page history. The website storage context stays the same. Allowing third-party resources keeps third-party cookie restrictions in place.
+- **Review a link.** An ordinary cross-origin link click pauses before opening. Check the source and cleaned destination, stay put, continue or choose a new tab. Links from an isolated tab stay isolated. Forms, redirects, script-driven navigation, history and background requests can behave differently. Check the address after a redirect.
+- **Finish.** Close the browser window to quit or use **… → Reset session** to keep browsing. **Ctrl+Shift+K** or **⇧⌘K** resets immediately without confirmation. It closes views, clears grants, pending file reviews, the VirusTotal key and layout changes, then opens one blank everyday tab. There is no undo or automatic session restore.
 
 ## Arrange your workspace
 
-Press **⇧⌘L** to customize the layout. Drag **Tabs**, **Site controls**, **Files** or **Session** to either edge. Drag panel headings to reorder them. Return tabs to the top, or hide another panel, by dragging to the middle. Clicking an editor control cycles through its available positions.
+Press **Ctrl+Shift+L** or **⇧⌘L**. Drag **Tabs**, **Site controls**, **Files** or **Session** to either edge. Drag panel headings to reorder them. Return tabs to the top or hide another panel by dragging it to the middle. Clicking an editor control cycles through positions.
 
-Drag a tab into the left or right half of the page, or press **⇧⌘D**, to put two pages side by side. Drag the divider or a dock edge to resize, or use the arrow keys on a focused divider. Double-click a divider to restore its default size. The side inspector can temporarily hide a dock to leave space for a website. Closing it restores the dock.
+Drag a tab into one half of the page or press **Ctrl+Shift+D** or **⇧⌘D** to split the view. Drag the divider or a dock edge to resize. Arrow keys adjust a focused divider. Double-click a divider to restore its default size. Opening the inspector can temporarily hide a dock to leave room for the site.
 
-Choose **Save layout** to write a small JSON file. **Load** restores its panel order, widths, split setting and split ratio. A split layout loaded with only one tab starts a second blank tab. Export never includes addresses, page titles, sign-ins, grants or keys. The versioned reader rejects unknown fields, duplicates and files over 4 KiB. Cairn does not reopen this file automatically.
+Choose **Save layout** to write a small JSON file. **Load** restores its panel order, widths, split setting and ratio. A split layout loaded with only one tab opens a second blank tab. The export excludes addresses, page titles, sign-ins, grants and keys. The reader rejects unknown fields, duplicates and files larger than 4 KiB. Cairn never reloads a layout automatically.
 
 ## Downloads and uploads
 
-Open **⇧⌘J** for the file panel. It handles one review at a time.
+Open the file panel with **Ctrl+Shift+J** or **⇧⌘J**. It handles one review at a time.
 
-1. Cairn stages downloads, including top-level PDF and attachment responses, in a private temporary directory. An upload picker makes a read-only copy of one selected regular file. The requesting page receives no file until you approve sharing. Dragged files and ordinary file/image paste into web pages are blocked.
-2. Cairn reads the entire staged file, computes SHA-256 and checks common file signatures, misleading extensions, executable formats, some encrypted or active documents and some photo metadata. This basic inspection cannot unpack every format or certify a file as safe. A location warning does not remove the metadata.
-3. Cairn tries [ClamAV](https://docs.clamav.net/manual/Usage/Scanning.html) when an installed `clamscan` and its signature database are accessible to the sandbox. It checks standard Homebrew and local install locations. The app does not install or update antivirus software. Absence, scan limits, timeout or sandbox restrictions leave the check incomplete.
-4. **Optional VirusTotal.** Choose **Set key** and enter your API key into the native secure field for this session. The UI never receives the key. Cairn automatically requests an [existing report by SHA-256](https://docs.virustotal.com/reference/file-info) for each new download and selected upload. Use **Check again** for an earlier review. VirusTotal receives your API key, IP and the file fingerprint. A hash can identify a known file. Cairn never submits the file contents, file name or source URL to VirusTotal. Missing reports, API errors and [usage limits](https://docs.virustotal.com/reference/public-vs-premium-api) are shown as incomplete. **Forget key** stops new lookups. A request already in flight cannot be recalled.
-5. A positive detection blocks release. If a complete file has incomplete checks, the panel explains why and lets you decide whether to save or share it anyway. Interrupted, unreadable or changed files are withheld. Cairn rechecks the bytes before release and checks the upload recipient again. Downloads require a new destination and never open automatically.
+1. Cairn stages top-level downloads, including attachments and PDF responses, in a private temporary directory. Firefox hands off the original response. Partial responses are refused. For an upload, the picker accepts one regular file and Cairn makes a private snapshot. The page waits for your decision. File drops and ordinary file paste into pages are blocked.
+2. Cairn reads the whole staged file, calculates SHA-256 and checks common signatures, misleading extensions, executable formats, some encrypted or active documents and some photo metadata. The checks cannot unpack every format or remove location metadata.
+3. Cairn tries [ClamAV](https://docs.clamav.net/manual/Usage/Scanning.html) if it finds `clamscan` in a [supported installation directory](../src/scan/platform.rs) and can use the signature database. The browser does not install or update antivirus software. Absence, limits, timeout and access restrictions leave this check incomplete.
+4. **Optional VirusTotal lookup.** Choose **Set key** to enter an API key in a password prompt for this session. The page and the local interface never receive the key. Cairn requests an [existing report by SHA-256](https://docs.virustotal.com/reference/file-info) for each new download and selected upload. Choose **Check again** for an earlier review. VirusTotal receives your API key, network address and the fingerprint, which can identify a known file. Cairn sends no file contents, name or source URL to VirusTotal. Missing reports, API errors and [usage limits](https://docs.virustotal.com/reference/public-vs-premium-api) show as incomplete. **Forget key** stops new lookups. A request already in flight cannot be recalled.
+5. A positive detection blocks release. If a complete file has incomplete checks, the panel explains why and lets you decide whether to save or share it. Cairn withholds interrupted, unreadable or changed files. It verifies the bytes again before release and checks the upload recipient. Downloads require a new destination and never open automatically. On Windows the destination must support a `Zone.Identifier` stream for Mark of the Web.
 
-These checks apply to the browser's file-transfer paths. Page resources and text entered into a site are outside this review. Saved files and exported layouts remain where you put them. Temporary copies need disk space and a crash can leave remnants.
+The file review covers the browser’s download and picker paths. In-page resources, JavaScript-generated data, requests sent by sites and text you enter are outside this review. Saved files and exported layouts remain where you put them. Temporary copies need disk space and a crash can leave remnants.
 
 ## Keyboard reference
 
-| Keys | Action |
-| --- | --- |
-| ⌘L | Select address bar |
-| ⌘T / ⇧⌘T / ⌘W | New everyday tab / open isolated tab / close tab |
-| ⇧⌘[ / ⇧⌘] | Previous / next tab |
-| ⌘[ / ⌘] | Back / forward |
-| ⌘R / ⌘. | Reload / stop |
-| ⌘F | Find on page, then Return or Shift–Return |
-| ⌘= / ⌘− / ⌘0 | Zoom in / out / actual size |
-| ⇧⌘H | Clear current tab and go home |
-| ⇧⌘D / ⇧⌘L | Split view / customize layout |
-| ⌘, / ⇧⌘J | Site controls / downloads and uploads |
-| ⌘/ | Keyboard shortcuts |
-| ⇧⌘K | Immediately discard the session |
-| ⌘Q | Quit Cairn |
+| Linux and Windows | macOS | Action |
+| --- | --- | --- |
+| Ctrl+L | ⌘L | Select address bar |
+| Ctrl+T / Ctrl+Shift+T / Ctrl+W | ⌘T / ⇧⌘T / ⌘W | New everyday tab / isolated tab / close tab |
+| Ctrl+Shift+[ / Ctrl+Shift+] | ⇧⌘[ / ⇧⌘] | Previous / next tab |
+| Ctrl+[ / Ctrl+] | ⌘[ / ⌘] | Back / forward |
+| Ctrl+R / Ctrl+. | ⌘R / ⌘. | Reload / stop |
+| Ctrl+F | ⌘F | Find on page, then Enter or Shift+Enter |
+| Ctrl+= / Ctrl+− / Ctrl+0 | ⌘= / ⌘− / ⌘0 | Zoom in / out / actual size |
+| Ctrl+Shift+H | ⇧⌘H | Clear current tab and go home |
+| Ctrl+Shift+D / Ctrl+Shift+L | ⇧⌘D / ⇧⌘L | Split view / customize layout |
+| Ctrl+, / Ctrl+Shift+J | ⌘, / ⇧⌘J | Site controls / downloads and uploads |
+| Ctrl+/ | ⌘/ | Keyboard shortcuts |
+| Ctrl+Shift+K | ⇧⌘K | Immediately discard the session |
+| Close window | ⌘Q | Quit Cairn |
 
 ## Privacy boundaries
 
-Cairn upgrades typed HTTP addresses to HTTPS. It declines ordinary HTTP page links, URLs with credentials, non-web schemes and destinations requiring separate networks such as .onion and .i2p. It strips known campaign and click identifiers from submitted addresses and activated GET links. Approved cross-origin link clicks start fresh requests without copying the old page's request headers.
+Cairn upgrades typed HTTP addresses to HTTPS. It declines HTTP page links, URLs with credentials, non-web schemes and addresses requiring separate networks such as .onion and .i2p. It strips known campaign and click identifiers from submitted addresses and activated GET links. Approved cross-origin link clicks start fresh requests.
 
-The two local [WebKit content rule lists](https://webkit.org/blog/3476/content-blockers-first-look/) cover HTTP, unencrypted WebSockets, FTP, pings and third-party HTTPS and WSS requests. Browsing waits for strict rules to compile. Embedded frames and automatic new windows are blocked. The app denies camera, microphone and motion requests through WebKit's delegates. Sites relying on embedded sign-in, popups, multi-file uploads or third-party resources may have compatibility issues.
+The [Gecko policy](../firefox/content/policy.js) checks requests and adds a separate content security policy to page responses. Embedded frames, workers, scripted popups and background reports are restricted. Camera, microphone, geolocation and WebRTC are disabled in the [application preferences](../firefox/defaults/preferences/cairn.js). Some sign-in providers and apps require embedded frames, popups, workers or multiple file selections. Allowing site scripts cannot enable every web feature.
 
-Only the local shell's main frame has the Rust message bridge. Website views use separate content controllers. The shell's content security policy allows one hash-bound script and blocks network connections. Cairn has no telemetry, synced profiles, bookmark service or disk-based history database.
+The privileged Firefox window starts Rust through private pipes. The sandboxed browser controls receive a dedicated message port. Website processes use separate handlers for links and focus. The original [Mac WebKit build](../src/mac/) uses native views, nonpersistent website stores and compiled content rules instead.
 
-The app cannot erase records held by websites, search providers, DNS services, your network or macOS. Clipboard contents, file-picker history, system logs, caches, swap, crash reports and compiled content rules may persist. Browser fingerprinting and first-party tracking remain possible. Reset and quit do not perform secure disk erasure.
+Sites, search providers, DNS services and the network can retain records. System logs, file-picker history, clipboard data, caches, swap and crash reports may persist. Browser fingerprinting and first-party tracking remain possible. Reset gives the new session a different storage identity. A normal quit removes the temporary profile. Neither operation performs secure disk erasure.

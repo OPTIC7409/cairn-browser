@@ -1,14 +1,18 @@
 [package]
 name = "cairn"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.88"
-description = "A temporary-session macOS browser with isolated tabs and per-site controls"
+description = "A temporary-session desktop browser with isolated tabs and per-site controls"
 publish = false
 
 [features]
-# Compiled only into the optional local QA preview. No fixture routes in Cairn.app.
-ui-fixtures = []
+default = ["desktop-host"]
+desktop-host = []
+# Kept separately for the original macOS build. The Gecko launcher does not
+# link the AppKit browser or embed a second copy of its interface.
+appkit = ["dep:block2", "dep:objc2", "dep:objc2-foundation", "dep:objc2-app-kit", "dep:objc2-web-kit"]
+ui-fixtures = ["appkit"]
 
 [dependencies]
 url = "2.5"
@@ -21,18 +25,18 @@ libc = "0.2"
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "native-tls"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-block2 = "0.6"
-objc2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = [
+block2 = { version = "0.6", optional = true }
+objc2 = { version = "0.6", optional = true }
+objc2-foundation = { version = "0.3", optional = true, default-features = false, features = [
     "std", "NSGeometry", "NSObject", "NSString", "NSURL", "NSURLRequest",
     "NSURLResponse", "NSNotification", "NSValue", "NSRunLoop", "NSDate", "NSTimer", "block2",
 ] }
-objc2-app-kit = { version = "0.3", default-features = false, features = [
+objc2-app-kit = { version = "0.3", optional = true, default-features = false, features = [
     "std", "objc2-core-foundation", "NSRunningApplication", "NSApplication", "NSWindowRestoration", "NSWindow", "NSView", "NSResponder", "NSColor",
     "NSMenu", "NSMenuItem", "NSEvent", "NSAppearance", "NSGraphics", "NSImage", "NSSavePanel","NSOpenPanel","NSPanel","NSAlert","NSSecureTextField","NSTextField","NSControl","NSCell","NSButton","NSButtonCell", "block2",
     "NSDragging", "NSPasteboard", "NSScreen",
 ] }
-objc2-web-kit = { version = "0.3", default-features = false, features = [
+objc2-web-kit = { version = "0.3", optional = true, default-features = false, features = [
     "std", "objc2-core-foundation", "block2", "objc2-app-kit", "WKContentRuleList", "WKContentRuleListStore",
     "WKDownload", "WKDownloadDelegate", "WKFindConfiguration", "WKFindResult", "WKSecurityOrigin", "WKFrameInfo", "WKNavigation", "WKNavigationAction", "WKNavigationDelegate",
     "WKNavigationResponse", "WKPreferences", "WKScriptMessage", "WKScriptMessageHandler",

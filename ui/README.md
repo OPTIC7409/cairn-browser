@@ -9,7 +9,7 @@ Keep the landscape and the compact mountain mark. The page, current address and 
 | Foundation | Choice |
 | --- | --- |
 | Surface hierarchy | Graphite canvas #17191c, raised surface #202327, input #141618, one-pixel neutral borders |
-| Text | Mac system font, 12 px captions, 13 px controls, 15 px dialog headings, 40 px start-page identity |
+| Text | System font, 12 px captions, 13 px controls, 15 px dialog headings, 40 px start-page identity |
 | Accent | Pale sea glass for selection and focus, amber for exceptions, vermilion for destructive actions |
 | Spacing | 4 px baseline, 8 px groups, 12 px inner margins, 16 px panel gutters |
 | Shape | 5 px controls, 7 px fields, 11 px dialogs, square flush docks |
@@ -17,14 +17,14 @@ Keep the landscape and the compact mountain mark. The page, current address and 
 
 ## Composition
 
-1. A 38 px tab strip holds the traffic-light clearance, tabs, plus action and split and layout controls. The 42 px navigation row holds page actions, address, site controls, files and the browser menu.
+1. A 38 px tab strip holds tabs, the plus action, split view and layout controls. Firefox uses the native title bar. The optional AppKit build reserves room for the window buttons. The 42 px navigation row holds page actions, address, site controls, files and the browser menu.
 2. The start page keeps the generated landscape behind a modest wordmark and one focused field. A quiet isolated-tab action shares its footprint with the typing preview.
 3. Docks, split pages and the find bar use the same geometry in Rust and the local interface. The layout editor exposes positions and sizes without saving them automatically.
 4. A right-side inspector keeps the active page visible for site permissions, menu commands and file reports. A focused dialog pauses the view for a cross-origin link or a session reset.
-5. File picking, save locations, credential entry and the macOS menu bar remain native. The credential never enters the web interface.
+5. The host handles file pickers, save locations and API key entry. The local controls only see whether a key is set. Shortcuts adapt to the platform.
 
 ## Extending it
 
 Use the generic controls in `src/components/ui` for interaction and accessibility. Compose them into browser controls in `src/components/cairn`, then connect them to typed state in `src/app`. Define colors and dimensions once in `src/styles/tokens.css`. Keep website titles, addresses and filenames as text. Do not add remote assets, analytics, storage, or inline event attributes.
 
-Run `npm ci --ignore-scripts`, `npm run typecheck`, `npm test` and `npm run build` here. The bundled shell is embedded in the Rust binary by the packaging script. Changes to the interface require rebuilding the app.
+Run `npm ci --ignore-scripts`, `npm run typecheck`, `npm test` and `npm run build` here. The [desktop build](../scripts/build-desktop.mjs) packages the bundled shell in Firefox’s application directory. The optional AppKit build embeds it in the Rust binary. Rebuild the app after changing the interface.

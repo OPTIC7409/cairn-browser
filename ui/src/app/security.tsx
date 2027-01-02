@@ -84,7 +84,7 @@ export function SiteControls({ s }: { s: BrowserState }) {
         <Field label="Camera and microphone">
           <span>Denied</span>
         </Field>
-        <Note>Cairn uses your Mac’s connection. Sites can see your network’s IP address.</Note>
+        <Note>Cairn uses your device’s connection. Sites can see your network’s IP address.</Note>
       </Section>
     </>
   )
@@ -152,7 +152,7 @@ export function ResetDialog() {
     <Dialog
       title="Reset session?"
       onClose={dismiss}
-      description="Close all tabs and discard temporary site data, permissions, pending files, the scan key and layout changes. Files you saved stay on your Mac."
+      description="Close all tabs and discard temporary site data, permissions, pending files, the scan key and layout changes. Files you saved stay on this device."
     >
       <DialogFooter>
         <Button variant="secondary" onClick={dismiss}>
@@ -176,12 +176,14 @@ const checks = [
 export function CheckPanel({ result, again }: { result: string; again: () => void }) {
   const [runs, setRuns] = useState(0)
   const passed = result === "passed"
+  const desktop = typeof window !== "undefined" && !!window.cairnDesktop
   return (
     <>
       <Section>
         <Note>
-          Four disposable WebKit views load a local test page. No live sites, accounts or real tabs are
-          involved.
+          {desktop
+            ? "Cairn checks four blank Firefox views for private storage, script blocking and separate tab identities. It leaves your tabs and accounts alone."
+            : "Four temporary browser views load a local test page. No live sites, accounts or real tabs are involved."}
         </Note>
       </Section>
       <Section>
@@ -197,7 +199,10 @@ export function CheckPanel({ result, again }: { result: string; again: () => voi
         </div>
         {passed &&
           checks.map(([label, value]) => (
-            <Field label={label} key={label}>
+            <Field
+              label={desktop && label === "Everyday sign-ins" ? "Everyday tab identity" : label}
+              key={label}
+            >
               <span>{value}</span>
             </Field>
           ))}

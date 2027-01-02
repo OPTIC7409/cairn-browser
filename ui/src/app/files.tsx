@@ -35,7 +35,7 @@ function FileReview({ file: f }: { file: Transfer }) {
         <bdi>{f.origin}</bdi>
       </Note>
       {f.upload && (
-        <Note>Only the checked copy will be shared. Later edits to the original stay on your Mac.</Note>
+        <Note>Only the checked copy will be shared. Later edits to the original stay on this device.</Note>
       )}
     </Section>
   )

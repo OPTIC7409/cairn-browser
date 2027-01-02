@@ -24,6 +24,7 @@ import { TabActions, TabList } from "./tabs"
 function TitleSpace() {
   const space = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
+    if (window.cairnDesktop) return
     const el = space.current!
     const update = () => {
       const { left, right } = el.getBoundingClientRect()

@@ -1,6 +1,8 @@
 //! Read every byte before offering file release. The remote client accepts
 //! only a fixed-length digest, never a path, filename, URL, or file contents.
+mod platform;
 use crate::policy;
+pub(crate) use platform::open_regular;
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -20,6 +22,7 @@ use zeroize::Zeroizing;
 
 pub type SessionKey = Zeroizing<String>;
 
+#[cfg(any(all(target_os = "macos", feature = "appkit"), test))]
 pub fn requires_review(mime: &str, disposition: &str, displayable: bool) -> bool {
     let kind = mime
         .split(';')
@@ -95,16 +98,19 @@ impl Report {
 pub fn clean_name(name: &str) -> String {
     let mut s = String::new();
     for c in name.chars().filter(|&c| !policy::unsafe_char(c)) {
-        s.push(if matches!(c, '/' | '\\' | ':') {
-            '_'
-        } else {
-            c
-        });
+        s.push(if platform::forbidden(c) { '_' } else { c });
     }
     let s = s.trim_matches(|c: char| c.is_whitespace() || c == '.');
     if s.is_empty() {
         return "download.bin".into();
     }
+    let prefixed;
+    let s = if platform::reserved(s) {
+        prefixed = format!("_{s}");
+        &prefixed[..]
+    } else {
+        s
+    };
     if s.len() <= 200 {
         return s.to_owned();
     }
@@ -121,29 +127,15 @@ pub fn clean_name(name: &str) -> String {
     format!("{}...{suffix}", &s[..end])
 }
 
-fn open_regular(path: &Path) -> io::Result<File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    let f = OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-        .open(path)?;
-    if !f.metadata()?.is_file() {
-        return Err(io::ErrorKind::InvalidInput.into());
-    }
-    Ok(f)
-}
-
 /// Upload the exact private snapshot we scanned. A page never receives the
 /// user's original path, and later edits to the original do not change the copy.
 fn snapshot(path: &Path, destination: &Path, cancel: &AtomicBool) -> io::Result<()> {
-    use std::os::unix::fs::OpenOptionsExt;
+    if cancel.load(Ordering::Relaxed) {
+        return Err(io::ErrorKind::Interrupted.into());
+    }
     let mut source = open_regular(path)?;
     let initial = source.metadata()?;
-    let mut target = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o400)
-        .open(destination)?;
+    let mut target = platform::create_copy(destination)?;
     let mut buf = vec![0u8; 65536];
     let mut total = 0_u64;
     loop {
@@ -163,7 +155,14 @@ fn snapshot(path: &Path, destination: &Path, cancel: &AtomicBool) -> io::Result<
     if total != initial.len() || initial.modified()? != source.metadata()?.modified()? {
         return Err(io::ErrorKind::InvalidData.into());
     }
-    target.flush()
+    target.flush()?;
+    #[cfg(windows)]
+    {
+        let mut permissions = target.metadata()?.permissions();
+        permissions.set_readonly(true);
+        target.set_permissions(permissions)?;
+    }
+    Ok(())
 }
 
 struct Inspection {
@@ -267,10 +266,31 @@ fn inspect(path: &Path, name: &str, cancel: &AtomicBool) -> io::Result<Inspectio
                 | "dmg"
                 | "pkg"
                 | "command"
+                | "desktop"
+                | "appimage"
+                | "deb"
+                | "rpm"
+                | "flatpakref"
+                | "flatpak"
+                | "snap"
                 | "sh"
                 | "js"
                 | "py"
                 | "exe"
+                | "com"
+                | "msi"
+                | "msp"
+                | "msix"
+                | "msixbundle"
+                | "appx"
+                | "appxbundle"
+                | "appinstaller"
+                | "scr"
+                | "cpl"
+                | "reg"
+                | "hta"
+                | "wsf"
+                | "dll"
                 | "html"
                 | "htm"
                 | "svg"
@@ -316,19 +336,29 @@ fn digest_string(digest: &[u8; 32]) -> String {
 // An installed ClamAV command is optional. Use fixed locations and pass an open
 // input stream. No untrusted names, command-line options, or shell invocation.
 fn antivirus(path: &Path, cancel: &AtomicBool) -> ResultLine {
-    let Some(exe) = [
-        "/opt/homebrew/bin/clamscan",
-        "/usr/local/bin/clamscan",
-        "/usr/local/clamav/bin/clamscan",
-    ]
-    .into_iter()
-    .find(|p| Path::new(p).is_file()) else {
-        return ResultLine::no("ClamAV unavailable on this Mac.");
+    if cancel.load(Ordering::Relaxed) {
+        return ResultLine::no("ClamAV check cancelled.");
+    }
+    let Some(exe) = platform::CLAM
+        .iter()
+        .copied()
+        .find(|p| Path::new(p).is_file())
+    else {
+        return ResultLine::no("ClamAV unavailable on this device.");
     };
     let Ok(f) = open_regular(path) else {
         return ResultLine::no("Could not open the file for antivirus scanning.");
     };
-    let Ok(mut child) = Command::new(exe)
+    let mut command = Command::new(exe);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        if let Some(folder) = Path::new(exe).parent() {
+            command.current_dir(folder);
+        }
+    }
+    let Ok(mut child) = command
         .args([
             "--no-summary",
             "--alert-exceeds-max=yes",
@@ -340,7 +370,7 @@ fn antivirus(path: &Path, cancel: &AtomicBool) -> ResultLine {
         .stderr(Stdio::null())
         .spawn()
     else {
-        return ResultLine::no("ClamAV could not start in the app sandbox.");
+        return ResultLine::no("ClamAV could not start.");
     };
     let started = Instant::now();
     loop {
@@ -455,11 +485,15 @@ fn lookup(digest: &[u8; 32], key: &str) -> ResultLine {
 
 pub struct Job {
     cancel: Arc<AtomicBool>,
+    local_done: Receiver<()>,
     pub result: Receiver<io::Result<Report>>,
 }
 impl Drop for Job {
     fn drop(&mut self) {
         self.cancel.store(true, Ordering::SeqCst);
+        // Windows cannot remove a staging directory while the worker or ClamAV
+        // has its files open. Never wait for an in-flight network lookup here.
+        let _ = self.local_done.recv();
     }
 }
 pub fn start(
@@ -469,6 +503,7 @@ pub fn start(
     original: Option<PathBuf>,
 ) -> Job {
     let (tx, result) = mpsc::channel();
+    let (finished, local_done) = mpsc::channel();
     let cancel = Arc::new(AtomicBool::new(false));
     let stop = cancel.clone();
     std::thread::spawn(move || {
@@ -477,6 +512,7 @@ pub fn start(
             .and_then(|_| inspect(&path, &name, &stop))
             .map(|scan| {
                 let av = antivirus(&path, &stop);
+                let _ = finished.send(());
                 // A job queued before Forget or Reset cannot start a new lookup
                 // with a key the user already removed.
                 let reputation = if let Some(key) = key
@@ -497,10 +533,14 @@ pub fn start(
             });
         let _ = tx.send(result);
     });
-    Job { result, cancel }
+    Job {
+        result,
+        cancel,
+        local_done,
+    }
 }
 
-/// Recheck the final bytes off the AppKit thread. Cancelled saves remove only
+/// Recheck the final bytes off the browser thread. Cancelled saves remove only
 /// the new file we created, even if the chosen pathname has been reassigned.
 pub struct Release {
     pub result: Receiver<io::Result<()>>,
@@ -538,7 +578,6 @@ fn verify_and_release(
     report: &Report,
     cancel: &AtomicBool,
 ) -> io::Result<()> {
-    use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
     if report.level() == Level::Blocked {
         return Err(io::ErrorKind::PermissionDenied.into());
     }
@@ -550,12 +589,7 @@ fn verify_and_release(
         return Ok(());
     };
     let mut source = open_regular(path)?;
-    let mut target = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(destination)?;
-    let result = (|| -> io::Result<()> {
+    platform::publish(destination, |target| {
         let mut hash = Sha256::new();
         let mut buf = vec![0u8; 65536];
         loop {
@@ -574,16 +608,12 @@ fn verify_and_release(
         {
             return Err(io::ErrorKind::InvalidData.into());
         }
-        target.sync_all()
-    })();
-    if result.is_err() {
-        if let (Ok(owned), Ok(named)) = (target.metadata(), destination.symlink_metadata()) {
-            if owned.dev() == named.dev() && owned.ino() == named.ino() {
-                let _ = std::fs::remove_file(destination);
-            }
+        target.sync_all()?;
+        if cancel.load(Ordering::Relaxed) {
+            return Err(io::ErrorKind::Interrupted.into());
         }
-    }
-    result
+        Ok(())
+    })
 }
 
 #[cfg(test)]
@@ -678,6 +708,7 @@ mod tests {
     }
     #[test]
     fn picker_freezes_a_private_copy_before_sharing() {
+        #[cfg(unix)]
         use std::os::unix::fs::{symlink, PermissionsExt};
         let t = tempfile::tempdir().unwrap();
         let original = t.path().join("source.txt");
@@ -688,15 +719,24 @@ mod tests {
         fs::write(&original, "a later edit").unwrap();
         assert!(matches_report(&copy, &r));
         assert!(!matches_report(&original, &r));
+        assert!(fs::metadata(&copy).unwrap().permissions().readonly());
+        #[cfg(unix)]
         assert_eq!(
             fs::metadata(&copy).unwrap().permissions().mode() & 0o777,
             0o400
         );
         assert!(snapshot(&original, &copy, &AtomicBool::new(false)).is_err());
-        let link = t.path().join("link");
-        symlink(&original, &link).unwrap();
-        assert!(open_regular(&link).is_err());
+        #[cfg(unix)]
+        {
+            let link = t.path().join("link");
+            symlink(&original, &link).unwrap();
+            assert!(open_regular(&link).is_err());
+        }
         assert!(open_regular(t.path()).is_err());
+        let staging_path = t.path().to_owned();
+        // A read-only snapshot must not strand the temporary directory.
+        t.close().unwrap();
+        assert!(!staging_path.exists());
     }
     #[test]
     fn cancelled_snapshots_and_forget_key_do_not_start_lookups() {
@@ -704,12 +744,66 @@ mod tests {
         let original = t.path().join("source.txt");
         fs::write(&original, "sample").unwrap();
         assert!(snapshot(&original, &t.path().join("copy"), &AtomicBool::new(true)).is_err());
+        assert!(!t.path().join("copy").exists());
         let key = Arc::new(SessionKey::new("0".repeat(64)));
         let weak = Arc::downgrade(&key);
         assert!(valid_key(&key));
         assert!(!valid_key("not a key"));
         drop(key);
         assert!(weak.upgrade().is_none());
+    }
+    #[test]
+    fn cancelled_jobs_close_local_files_before_staging_cleanup() {
+        let original = tempfile::tempdir().unwrap();
+        let source = original.path().join("source");
+        fs::write(&source, vec![0x42; 1024 * 1024]).unwrap();
+        for _ in 0..4 {
+            let staging = tempfile::tempdir().unwrap();
+            let job = start(
+                staging.path().join("copy"),
+                "sample.txt".into(),
+                None,
+                Some(source.clone()),
+            );
+            drop(job);
+            staging.close().unwrap();
+        }
+        let staging = tempfile::tempdir().unwrap();
+        let job = start(
+            staging.path().join("missing"),
+            "missing.txt".into(),
+            None,
+            None,
+        );
+        assert!(job
+            .result
+            .recv_timeout(Duration::from_secs(2))
+            .unwrap()
+            .is_err());
+        drop(job);
+        staging.close().unwrap();
+    }
+
+    #[test]
+    fn desktop_launchers_and_installers_need_review_even_without_magic_bytes() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("test");
+        fs::write(&file, b"fixture").unwrap();
+        for ext in [
+            "desktop",
+            "AppImage",
+            "deb",
+            "rpm",
+            "flatpakref",
+            "MSI",
+            "msix",
+            "scr",
+            "appinstaller",
+            "reg",
+        ] {
+            let result = inspect(&file, &format!("sample.{ext}"), &AtomicBool::new(false)).unwrap();
+            assert_eq!(result.local.level, Level::Incomplete, "{ext}");
+        }
     }
     #[test]
     fn encrypted_archive_and_misleading_file_type_require_review() {
@@ -726,6 +820,10 @@ mod tests {
         }
         assert_eq!(clean_name("../a:b\u{202e}c"), "_a_bc");
         assert_eq!(clean_name(".."), "download.bin");
+        assert_eq!(clean_name("nul.txt"), "_nul.txt");
+        assert_eq!(clean_name("LPT2.exe"), "_LPT2.exe");
+        assert_eq!(clean_name("a?b*.txt"), "a_b_.txt");
+        assert_eq!(clean_name("computer.txt"), "computer.txt");
         let long = clean_name(&("界".repeat(100) + ".command"));
         assert!(long.len() <= 200 && long.ends_with(".command"));
     }

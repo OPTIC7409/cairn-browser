@@ -2,6 +2,7 @@
 import { Button as Primitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import type { ComponentProps } from "react"
+import { shortcut } from "@/lib/bridge"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
@@ -36,11 +37,12 @@ const buttonVariants = cva(
 type ButtonProps = Omit<ComponentProps<typeof Primitive>, "className"> &
   VariantProps<typeof buttonVariants> & { className?: string }
 
-function Button({ className, size, variant, type = "button", ...props }: ButtonProps) {
+function Button({ className, size, variant, type = "button", title, ...props }: ButtonProps) {
   return (
     <Primitive
       data-slot="button"
       type={type}
+      title={title && shortcut(title)}
       className={cn(buttonVariants({ size, variant }), className)}
       {...props}
     />

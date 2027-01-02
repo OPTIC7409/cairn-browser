@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client"
 import { flushSync } from "react-dom"
 import { App } from "./app/app"
-import { acceptPreview, focusField, forgetPreview, send } from "./lib/bridge"
+import { connectDesktop, acceptPreview, focusField, forgetPreview, send } from "./lib/bridge"
 import type { BrowserState } from "./lib/state"
 
 const root = createRoot(document.getElementById("root")!)
@@ -71,6 +71,15 @@ window.receive = (kind, value) => {
       break
   }
   render()
+}
+connectDesktop()
+if (window.cairnDesktop) {
+  document.documentElement.dataset.desktop = "true"
+  window.cairnDesktop.onMessage((message) => {
+    if (message[0] === "state") window.render(message[1])
+    else if (message[0] === "preview") window.preview(message[1], message[2])
+    else window.receive(message[0], message[1])
+  })
 }
 for (const event of ["dragover", "drop", "contextmenu"])
   document.addEventListener(event, (e) => e.preventDefault())

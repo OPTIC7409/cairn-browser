@@ -1,7 +1,9 @@
 //! Network-independent decisions. Only explicit address-bar submissions can become searches.
 use url::{form_urlencoded, Url};
 
+#[cfg(any(all(target_os = "macos", feature = "appkit"), test))]
 pub const ASSET_RULES: &str = include_str!("assets.json");
+#[cfg(any(all(target_os = "macos", feature = "appkit"), test))]
 pub const RULES: &str = include_str!("rules.json");
 pub const MAX_INPUT: usize = 16 * 1024;
 const INVALID: &str =

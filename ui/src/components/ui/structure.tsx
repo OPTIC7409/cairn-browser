@@ -1,4 +1,5 @@
 import { Separator as Primitive } from "@base-ui/react/separator"
+import { shortcut } from "@/lib/bridge"
 import { cn } from "@/lib/utils"
 import type { ComponentProps, ReactNode } from "react"
 
@@ -11,8 +12,12 @@ export function Separator({ vertical = false, className }: { vertical?: boolean;
     />
   )
 }
-export function Kbd({ className, ...props }: ComponentProps<"kbd">) {
-  return <kbd data-slot="kbd" className={cn("ui-kbd", className)} {...props} />
+export function Kbd({ className, children, ...props }: ComponentProps<"kbd">) {
+  return (
+    <kbd data-slot="kbd" className={cn("ui-kbd", className)} {...props}>
+      {typeof children === "string" ? shortcut(children) : children}
+    </kbd>
+  )
 }
 export function Field({
   label,

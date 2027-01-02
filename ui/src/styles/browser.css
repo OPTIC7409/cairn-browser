@@ -25,6 +25,17 @@
     min-width: 82px;
     height: 100%;
   }
+  :root[data-desktop] .tab-strip {
+    padding-inline: 9px;
+  }
+  :root[data-desktop] .strip-space {
+    -moz-window-dragging: drag;
+  }
+  :root[data-desktop] .key-row .ui-kbd {
+    min-width: 0;
+    white-space: normal;
+    text-align: right;
+  }
   .strip-tools {
     gap: 2px;
   }

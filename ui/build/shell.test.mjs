@@ -8,7 +8,7 @@ import { build } from "esbuild"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 
-// Test the same components and pure state transitions the Mac bundle imports.
+// Test the same components and pure state transitions both hosts import.
 // Resolve React once for the renderer and the compiled components.
 async function components() {
   const dir = await mkdtemp(join(process.cwd(), ".test-"))
@@ -145,6 +145,26 @@ test("only the most recent typing preview can update the field", () => {
     if (original === undefined) delete globalThis.window
     else globalThis.window = original
   }
+})
+
+test("the desktop bridge uses Ctrl shortcuts and transports only action tuples", () => {
+  const old = globalThis.window
+  const messages = []
+  try {
+    globalThis.window = { cairnDesktop: { postMessage: (s) => messages.push(JSON.parse(s)) } }
+    const html = render({ panel: "shortcuts" })
+    assert.match(html, /Ctrl\+Shift\+T/)
+    assert.match(html, /Ctrl\+L/)
+    assert.doesNotMatch(html, /⌘|your Mac|WebKit/)
+    assert.match(render({ panel: "menu" }), /Ctrl\+Shift\+L/)
+    predict("example.org", () => {})
+    assert.deepEqual(messages[0].slice(0, 2), ["preview", "example.org"])
+    forgetPreview()
+  } finally {
+    if (old === undefined) delete globalThis.window
+    else globalThis.window = old
+  }
+  assert.match(render({ panel: "shortcuts" }), /⇧⌘T/)
 })
 
 test("page titles and file names render as text", () => {

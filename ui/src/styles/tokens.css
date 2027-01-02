@@ -1,4 +1,4 @@
-/* Private to the browser shell. Page styles live in separate WKWebViews. */
+/* Private to the browser shell. Page styles live in separate web views. */
 :root {
   color-scheme: dark;
   --background: #17191c;

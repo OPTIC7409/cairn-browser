@@ -1,0 +1,50 @@
+#cairn-window {
+  min-width: 820px;
+  min-height: 540px;
+  background: #17191c;
+  color: #edf0f2;
+  color-scheme: dark;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+#workspace {
+  position: relative;
+  display: block;
+  flex: 1;
+}
+#shell,
+#failure {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#failure {
+  z-index: 2;
+  background: #17191c;
+  padding: 12vh 10vw;
+  box-sizing: border-box;
+}
+#failure h1 {
+  font-size: 21px;
+  font-weight: 550;
+}
+#failure p {
+  max-width: 52ch;
+  color: #bdc8d1;
+}
+#workspace > browser {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  z-index: 1;
+  min-width: 1px;
+  min-height: 1px;
+}
+#workspace > browser[hidden],
+#failure[hidden] {
+  display: none;
+}

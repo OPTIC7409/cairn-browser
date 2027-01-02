@@ -17,9 +17,9 @@ esac
     npm run build --silent
 )
 if [ "${1:-}" = "--test-pages" ]; then
-    cargo build --locked --release --features ui-fixtures
+    cargo build --locked --release --no-default-features --features ui-fixtures
 else
-    cargo build --locked --release
+    cargo build --locked --release --no-default-features --features appkit
 fi
 bundle="dist/$name.app"
 contents="$bundle/Contents"
